@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Monthly Search</title>
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 { 
+            color: #2c3e50; 
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #search { 
+            width: 100%; 
+            padding: 15px; 
+            font-size: 16px; 
+            border: 2px solid #e9ecef; 
+            border-radius: 8px; 
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        #search:focus {
+            outline: none;
+            border-color: #0073e6;
+            box-shadow: 0 0 0 3px rgba(0,115,230,0.1);
+        }
+        #results { 
+            list-style: none; 
+            padding: 0; 
+            margin: 20px 0; 
+        }
+        #results li { 
+            margin: 12px 0; 
+            padding: 15px; 
+            background: #f8f9fa; 
+            border-radius: 8px; 
+            border-left: 4px solid #0073e6;
+            transition: all 0.2s ease;
+        }
+        #results li:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        #results a { 
+            text-decoration: none; 
+            color: #0073e6; 
+            font-weight: 600;
+            font-size: 16px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        #results a:hover { 
+            color: #0056b3; 
+        }
+        .description {
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .no-results { 
+            color: #6c757d; 
+            font-style: italic; 
+            text-align: center;
+            padding: 20px;
+        }
+        .search-info {
+            color: #6c757d;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; margin: 10px; }
+            #search { padding: 12px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔍 Search Magic Monthly Posts</h2>
+        <p class="search-info">Search through all available magic tricks and performances</p>
+        <input type="text" id="search" placeholder="Type to search posts by title or description...">
+        <ul id="results"></ul>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+    <script>
+        const posts = [
+            {"id":"product-under-the-radar-performance","title":"UNDER THE RADAR PERFORMANCE BY BEN EARL","description":"Ben Earl joins us as a guest this month and shares an unpublished and never before seen masterpiece called 'Under the Radar'. This effect mixes clever language and psychology that allows the spectator to build up their own reality of what's happening in front of them. Many thanks to Ben and the team @studio52 for bringing this brilliant magic to us. If you haven't checked out 'The Family' yet, I highly recommend it.","tags":["",""]},
+            {"id":"product-under-the-radar-explanation","title":"UNDER THE RADAR EXPLANATION BY BEN EARL","description":"Ben Earl joins us as a guest this month and shares an unpublished and never before seen masterpiece called 'Under the Radar'. This effect mixes clever language and psychology that allows the spectator to build up their own reality of what's happening in front of them. Many thanks to Ben and the team @studio52 for bringing this brilliant magic to us. If you haven't checked out 'The Family' yet, I highly recommend it. https://thefamily.studio52magic.com/","tags":["",""]},
+            {"id":"product-knowing-principle-performance","title":"THE KNOWING PRINCIPLE PERFORMANCE","description":"A versatile hands-off card location","tags":["",""]},
+            {"id":"product-knowing-principle-explanation","title":"THE KNOWING PRINCIPLE EXPLANATION","description":"A versatile hands-off card location","tags":["",""]},
+            {"id":"product-bet-performance","title":"THE BET PERFORMANCE","description":"One of my favourite go-to openers","tags":["",""]},
+            {"id":"product-bet-explanation","title":"THE BET EXPLANATION","description":"One of my favourite go-to openers","tags":["",""]},
+            {"id":"product-drunk-prediction-performance","title":"DRUNK PREDICTION PERFORMANCE","description":"Here we look at Marlo's Visual Retention Change as a Switch for a casual prediction effect.","tags":["",""]},
+            {"id":"product-drunk-prediction-explanation","title":"DRUNK PREDICTION EXPLANATION","description":"Here we look at Marlo's Visual Retention Change as a Switch for a casual prediction effect.","tags":["",""]},
+            {"id":"product-pinned-prediction-performance","title":"PINNED PREDICTION PERFORMANCE","description":"An impossible Do As I Do card match using two decks and two drinks! Credits: This trick was inspired by Vernon's \"Repeat Do as I Do\" found in Chapter Two of Inner Secrets of Card Magic by Lewis Ganson","tags":["",""]},
+            {"id":"product-pinned-prediction-explanation","title":"PINNED PREDICTION EXPLANATION","description":"An impossible Do As I Do card match using two decks and two drinks! Credits: This trick was inspired by Vernon's \"Repeat Do as I Do\" found in Chapter Two of Inner Secrets of Card Magic by Lewis Ganson","tags":["",""]},
+            {"id":"product-hc-on-the-fly-example-performance","title":"HC ON THE FLY EXAMPLE PERFORMANCE","description":"A hands-off card force with limitless applications using a borrowed shuffled deck. Credit to Jack Tighe who also uses the burn principle as cover for the reversed card in conjunction with the Henry Christ procedure here. Credit to Ben Earl for conceptualising the use of using a 'Burn' principle in the name of 'fairness'","tags":["",""]},
+            {"id":"product-hc-on-the-fly-explanation","title":"HC ON THE FLY EXPLANATION","description":"A hands-off card force with limitless applications using a borrowed shuffled deck. Credit to Jack Tighe who also uses the burn principle as cover for the reversed card in conjunction with the Henry Christ procedure here. Credit to Ben Earl for conceptualising the use of using a 'Burn' principle in the name of 'fairness'","tags":["",""]},
+            {"id":"product-stopwatch-shuffled-performance","title":"STOPWATCH SHUFFLED PERFORMANCE","description":"A seemingly impossible shuffled deck ACAAN based on Ollie Mealing's original effect \"Stopwatch\" This clip was filmed by Myles Nakouzi","tags":["",""]},
+            {"id":"product-stopwatch-shuffled-explanation-part-1","title":"STOPWATCH SHUFFLED EXPLANATION PART 1","description":"A seemingly impossible shuffled deck ACAAN based on Ollie Mealing's original effect \"Stopwatch\"","tags":["",""]},
+            {"id":"product-stopwatch-shuffled-explanation-part-2","title":"STOPWATCH SHUFFLED EXPLANATION PART 2","description":"A seemingly impossible shuffled deck ACAAN based on Ollie Mealing's original effect \"Stopwatch\"","tags":["",""]},
+            {"id":"product-cross-cut-considerations","title":"CROSS CUT CONSIDERATIONS","description":"In Cross-Cut Considerations we take a look at the concept of repetition. I share my personal way of performing the force to 'park a prediction' for you all to use as a tool within your magic","tags":["",""]},
+            {"id":"product-instinct-performance","title":"INSTINCT PERFORMANCE","description":"The spectator somehow intuits the card they've randomly cut to. Special thanks to Ross Tayler for permission to include his published technique 'The Ruler Force' and to Michael Murray for including his Tombola Principle. His body of work is well worth looking at and I highly recommend his book 'A piece of my mind' A small gift from Michael, use code 'GRACE' to receive 20% off purchase price of 'A piece of my mind' at www.mindfx.co.uk","tags":["",""]},
+            {"id":"product-instinct-explanation","title":"INSTINCT EXPLANATION","description":"The spectator intuits the card they've randomly cut at. Special thanks to Ross Tayler for permission to include his published technique 'The Ruler Force' and to Michael Murray for including his Tombola Principle. His body of work is well worth looking at and I highly recommend his book 'A piece of my mind' A small gift from Michael, use code 'GRACE' to receive 20% off purchase price of 'A piece of my mind' at www.mindfx.co.uk","tags":["",""]},
+            {"id":"product-impossible-sandwich-performance","title":"IMPOSSIBLE SANDWICH PERFORMANCE","description":"A hands-off effect in which two random cards instantly and visually sandwich a selected card.","tags":["",""]},
+            {"id":"product-impossible-sandwich-explanation","title":"IMPOSSIBLE SANDWICH EXPLANATION","description":"A hands-off effect in which two random cards instantly and visually sandwich a selected card.","tags":["",""]},
+            {"id":"product-soft-sequence-production","title":"SOFT SEQUENCE PRODUCTION","description":"A simple four of a kind production that appears to demonstrate a high level of skill by apparently producing the four of a kind from different areas of the pack.","tags":["",""]},
+            {"id":"product-skiller-performance","title":"SKILLER PERFORMANCE","description":"A pseudo demonstration of advanced memory, accurate estimation and card control. A selected card is located in one cut, from a deck that has been shuffled by the spectator. Immediately after, you proceed to locate the matching four of a kind.","tags":["",""]},
+            {"id":"product-skiller-explanation","title":"SKILLER EXPLANATION","description":"A pseudo demonstration of advanced memory, accurate estimation and card control. A selected card is located in one cut, from a deck that has been shuffled by the spectator. Immediately after, you proceed to locate the matching four of a kind.","tags":["",""]},
+            {"id":"product-around-the-world-peek","title":"THE AROUND THE WORLD PEEK PERFORMANCE AND EXPLANATION","description":"A devastatingly useful principle suitable for one on one online/zoom performances.","tags":["",""]},
+            {"id":"product-lie-ability-performance","title":"LIE ABILITY PERFORMANCE","description":"An impressive demonstration of being able to tell if the spectator is lying or telling the truth. This includes an age old technique that I've revived and streamlined to be able to divine ANY thought of card secretly. This feels like the real thing.","tags":["",""]},
+            {"id":"product-lie-ability-explanation","title":"LIE ABILITY EXPLANATION","description":"An impressive demonstration of being able to tell if the spectator is lying or telling the truth. This includes an age old technique that I've revived and streamlined to be able to divine ANY thought of card secretly. This feels like the real thing.","tags":["",""]},
+            {"id":"product-twin-peeks","title":"TWIN PEEKS","description":"Learn two of my personal and treasured handlings to secretly obtain peeks of a selected card. Firstly we'll take a look at the very foundations of using the correct technique and I also share my additional thoughts on language. Learn these handlings now and I can guarantee you'll be using them forever.","tags":["",""]},
+            {"id":"product-occultus-system","title":"OCCULTUS SYSTEM","description":"A secret code that can be learnt and taught in a matter of seconds. Don't overlook the power of this due to its simplicity. That's what makes this practical and undetectable.","tags":["",""]},
+            {"id":"product-subconscious-connection-performance","title":"SUBCONSCIOUS CONNECTION PERFORMANCE","description":"An impromptu hands-off style effect with a borrowed shuffled deck and two spectators who both manage to find each others card under test conditions.","tags":["",""]},
+            {"id":"product-subconscious-connection-explanation","title":"SUBCONSCIOUS CONNECTION EXPLANATION","description":"An impromptu hands-off style effect with a borrowed shuffled deck and two spectators who both manage to find each others card under test conditions.","tags":["",""]},
+            {"id":"product-signed-torn-and-restored-card","title":"SIGNED TORN AND RESTORED CARD","description":"An impossible torn and restored card with a single tear. Please note: Although my switch is demonstrated in the tutorial, the mechanics and finer details of the switch can be learned via my product SwitchONE available at Vanishing Inc.","tags":["",""]},
+            {"id":"product-post-box-phenomenon-performance","title":"POST BOX PHENOMENON - PERFORMANCE","description":"A chosen card magically moves to a position chosen openly and freely by the spectator whilst the cards are in the box. This is one of my favourite impromptu effects to perform with a shuffled deck in use. The method is as satisfying for us as it is for them so I know you'll love performing this trick all the time.","tags":["",""]},
+            {"id":"product-post-box-phenomenon-explanation","title":"POST BOX PHENOMENON - EXPLANATION","description":"A chosen card magically moves to a position chosen openly and freely by the spectator whilst the cards are in the box. This is one of my favourite impromptu effects to perform with a shuffled deck in use. The method is as satisfying for us as it is for them so I know you'll love performing this trick all the time.","tags":["",""]},
+            {"id":"product-quick-prediction-performance","title":"QUICK PREDICTION - PERFORMANCE","description":"A quick divination of a freely chosen card whilst going on to proving that you knew all along which card they would go for. Several simple yet deceptive methods working in harmony here and concepts you can explore and take in your own direction.","tags":["",""]},
+            {"id":"product-quick-prediction-explanation","title":"QUICK PREDICTION - EXPLANATION","description":"A quick divination of a freely chosen card whilst going on to proving that you knew all along which card they would go for. Several simple yet deceptive methods working in harmony here and concepts you can explore and take in your own direction.","tags":["",""]},
+            {"id":"product-oil-and-water-shuffle-performance","title":"OIL AND WATER SHUFFLE PERFORMANCE","description":"A convincing in the hands Red/Black shuffle","tags":["",""]},
+            {"id":"product-one-colour-focus-performance","title":"ONE COLOUR FOCUS PERFORMANCE","description":"A casual solution to Paul Curry's \"Out of this World\"","tags":["",""]},
+            {"id":"product-oil-and-water-shuffle-one-colour-focus-explanation","title":"OIL AND WATER SHUFFLE/ONE COLOUR FOCUS EXPLANATION","description":"","tags":["",""]},
+            {"id":"product-dna-performance","title":"DNA PERFORMANCE","description":"My signature matching effect. The spectator freely shuffles a bunch of cards and deals them into two piles only to discover that every single card matches with its pair, in perfect sequence.","tags":["",""]},
+            {"id":"product-bonus-stay-stack-2-mins","title":"BONUS ITEM STAY STACK IN 2 MINS","description":"Here I teach my simple technique to set a shuffled deck into Stay Stack in less than 2 minutes","tags":["",""]},
+            {"id":"product-dna-explanation","title":"DNA EXPLANATION","description":"How to perform my signature matching effect where a spectator freely shuffles a bunch of cards and deals them into two piles only to discover that every single card matches with its pair, in perfect sequence.","tags":["",""]},
+            {"id":"product-kolossal-killed-performance","title":"KOLOSSAL KILLED PERFORMANCE","description":"","tags":["",""]},
+            {"id":"product-kolossal-killed-explanation","title":"KOLOSSAL KILLED EXPLANATION","description":"","tags":["",""]},
+            {"id":"product-circle-acaan-performance","title":"THE CIRCLE ACAAN - PERFORMANCE","description":"A versatile ACAAN with no maths or box shifts. Simple and fun!","tags":["",""]},
+            {"id":"product-circle-acaan-explanation","title":"THE CIRCLE ACAAN - EXPLANATION","description":"A versatile ACAAN with no maths or box shifts. Simple and fun!","tags":["",""]},
+            {"id":"product-241-transpo-performance","title":"241 TRANSPO - PERFORMANCE","description":"An incredibly surprising and magical transposition that happens in the spectators hands.","tags":["",""]},
+            {"id":"product-241-transpo-explanation","title":"241 TRANSPO - EXPLANATION","description":"An incredibly surprising and magical transposition that happens in the spectators hands.","tags":["",""]},
+            {"id":"product-second-thoughts-double-prediction-performance","title":"SECOND THOUGHTS/DOUBLE PREDICTION - PERFORMANCE","description":"An impromptu borrowed and shuffled deck banger. The performer writes down a card and a number. The spectator also freely thinks of a card and a number. Your card is found at their thought of number and their card is found at yours... AFTER the deck is shuffled. The spectator never names their card or number out loud which makes this an absolute fooler.","tags":["",""]},
+            {"id":"product-second-thoughts-double-prediction-explanation","title":"SECOND THOUGHTS/DOUBLE PREDICTION - EXPLANATION","description":"An impromptu borrowed and shuffled deck banger. The performer writes down a card and a number. The spectator also freely thinks of a card and a number. Your card is found at their thought of number and their card is found at yours... AFTER the deck is shuffled. The spectator never names their card or number out loud which makes this an absolute fooler.","tags":["",""]},
+            {"id":"product-fate-performance","title":"FATE - PERFORMANCE","description":"FATE - Two decks are shuffled freely by the spectator and they choose one for themselves and leave the other for the performer. The performer cuts to four cards freely and openly first followed by the spectator and impossibly all four cards match. After this impossible moment, the spectator realises that the secret is staring them in the face for a kicker revelation. This routine can be performed with one deck and is open to several presentational approaches only limited by your imagination.","tags":["",""]},
+            {"id":"product-fate-explanation","title":"FATE - EXPLANATION","description":"FATE - Two decks are shuffled freely by the spectator and they choose one for themselves and leave the other for the performer. The performer cuts to four cards freely and openly first followed by the spectator and impossibly all four cards match. After this impossible moment, the spectator realises that the secret is staring them in the face for a kicker revelation. This routine can be performed with one deck and is open to several presentational approaches only limited by your imagination.","tags":["",""]},
+            {"id":"product-batman-performance","title":"BATMAN - PERFORMANCE","description":"An entertaining demonstration of your ability to track a random playing card in the deck using your ears!","tags":["",""]},
+            {"id":"product-batman-explanation","title":"BATMAN - EXPLANATION","description":"An entertaining demonstration of your ability to track a random playing card in the deck using your ears!","tags":["",""]},
+            {"id":"product-locking-the-deck-performance","title":"LOCKING THE DECK - PERFORMANCE","description":"Locking The Deck - A surprising effect whereby a deck that's been handled by the spectator becomes completely blank. A blank card is placed in the spectators hand and they name any card. Not only does this card become their named card but also the entire deck visually re-prints itself.","tags":["",""]},
+            {"id":"product-locking-the-deck-explanation","title":"LOCKING THE DECK - EXPLANATION","description":"Locking The Deck - A surprising effect whereby a deck that's been handled by the spectator becomes completely blank. A blank card is placed in the spectators hand and they name any card. Not only does this card become their named card but also the entire deck visually re-prints itself.","tags":["",""]},
+            {"id":"product-thought-of-card-to-box-performance","title":"THOUGHT OF CARD TO BOX - PERFORMANCE","description":"One of my favourite plots in all of card magic is Card to impossible location. Here I teach one of my very favourites. The techniques used here can be applied to other aspects of your card magic such as the 'polarity principle'. For a rouging spray recommendation- Testors dull coat spray lacquer. I recommend enquiring and buying from well established magic shops such as Vanishing Inc. or Propdog magic shop.","tags":["",""]},
+            {"id":"product-thought-of-card-to-box-explanation","title":"THOUGHT OF CARD TO BOX - EXPLANATION","description":"One of my favourite plots in all of card magic is Card to impossible location. Here I teach one of my very favourites. The techniques used here can be applied to other aspects of your card magic such as the 'polarity principle'. For a rouging spray recommendation- Testors dull coat spray lacquer. I recommend enquiring and buying from well established magic shops such as Vanishing Inc. or Propdog magic shop.","tags":["",""]},
+            {"id":"product-bonus-casual-card-to-box-tips","title":"BONUS - CASUAL CARD TO BOX TIPS","description":"Here is a different handling to make a selected card appear in the box. I also share a tip on how we can allow the audience to see the moment the card magically 'travels'","tags":["",""]},
+            {"id":"product-divide-and-divine-performance","title":"DIVIDE AND DIVINE - PERFORMANCE","description":"This is, without a doubt, a method I'm most proud of for divining a thought of card as the conditions are perfect and we can therefore make it FEEL REAL -they can look at ANY card they like -everything can be shuffled as much as they like -you can have your back turned the entire time, and yet you will be able to know the card they looked at, all using a regular deck!","tags":["",""]},
+            {"id":"product-divide-and-divine-explanation","title":"DIVIDE AND DIVINE - EXPLANATION","description":"This is, without a doubt, a method I'm most proud of for divining a thought of card as the conditions are perfect and we can therefore make it FEEL REAL -they can look at ANY card they like -everything can be shuffled as much as they like -you can have your back turned the entire time, and yet you will be able to know the card they looked at, all using a regular deck!","tags":["",""]},
+            {"id":"product-fishbowl-performance","title":"FISHBOWL PERFORMANCE","description":"An astonishing routine whereby the spectator will feel responsible for something magical. This is a more impromptu version of my effect 'Inevitable choice'","tags":["",""]},
+            {"id":"product-tetris-fishbowl-explanation","title":"TETRIS & FISHBOWL EXPLANATION","description":"TETRIS - This is my approach to a fair and impossible card location using any deck that has a one way back design. FISHBOWL - An astonishing routine whereby the spectator will feel responsible for something magical. This is a more impromptu version of my effect 'Inevitable choice' Credits of inspiration go to Ross Tayler, Hector Chadwick and Andrew Frost who have all shaped the way I approach the correct language and attitude for equivoke.","tags":["",""]},
+            {"id":"product-wordplay-performance","title":"WORDPLAY PERFORMANCE","description":"A fun and casual game of word association to find a spectators card with a spelling kicker!","tags":["",""]},
+            {"id":"product-wordplay-explanation-fairplay-location","title":"WORDPLAY EXPLANATION & FAIRPLAY LOCATION","description":"A fun and casual game of word association to find a spectators card with a spelling kicker!","tags":["",""]},
+            {"id":"product-master-piece-performance","title":"MASTER PIECE - PERFORMANCE","description":"A different way to frame a prediction and a fun way to present a spectator cutting to a three of a kind.","tags":["",""]},
+            {"id":"product-master-piece-explanation","title":"MASTER PIECE - EXPLANATION","description":"A different way to frame a prediction and a fun way to present a spectator cutting to a three of a kind.","tags":["",""]},
+            {"id":"product-pluck-performance","title":"PLUCK - PERFORMANCE","description":"A different type of ACAAN! A genuinely free choice of any card is hopelessly lost in the deck. The magician then cascades the cards to the table and \"plucks\" just two cards from the cascade...but neither are the selection. Instead, the plucked cards form a number--a Two and a Six, 26--and the selected card is found at that position in the pack!","tags":["",""]},
+            {"id":"product-pluck-explanation","title":"PLUCK - EXPLANATION","description":"A different type of ACAAN! A genuinely free choice of any card is hopelessly lost in the deck. The magician then cascades the cards to the table and \"plucks\" just two cards from the table...but neither are the selection. Instead, the plucked cards form a number--a Two and a Six; 26, and the selected card is found at that position in the pack!","tags":["",""]},
+            {"id":"product-chain-reaction-performance","title":"CHAIN REACTION - PERFORMANCE","description":"Predict/Mind Read the exact card a spectator writes down by apparently knowing their moves before they make them. Special thanks to Ben Earl and the studio 52 team for capturing this footage.","tags":["",""]},
+            {"id":"product-chain-reaction-explanation","title":"CHAIN REACTION - EXPLANATION","description":"Predict/Mind Read the exact card a spectator writes down by apparently knowing their moves before they make them. Special thanks to Ben Earl and the studio52 team for capturing this footage.","tags":["",""]},
+            {"id":"product-unchanged-prediction-performance","title":"UNCHANGED PREDICTION PERFORMANCE","description":"A fun and easy to do miracle with playing cards where your prediction is right under their nose the entire time!","tags":["",""]},
+            {"id":"product-unchanged-prediction-explanation","title":"UNCHANGED PREDICTION EXPLANATION","description":"A fun and easy to do miracle with playing cards where your prediction is right under their nose the entire time!","tags":["",""]},
+            {"id":"product-guest-justin-higham-anchored-triple-prediction-performance","title":"GUEST TRICK - JUSTIN HIGHAM - ANCHORED TRIPLE PREDICTION PERFORMANCE","description":"A legend in magic and one of Marlo's long standing students, Justin Higham teaches us a beautiful routine with billets.","tags":["",""]},
+            {"id":"product-guest-justin-higham-anchored-triple-prediction-explanation","title":"GUEST TRICK - JUSTIN HIGHAM - ANCHORED TRIPLE PREDICTION EXPLANATION","description":"A legend in magic and one of Marlo's long standing students, Justin Higham teaches us a beautiful routine with billets.","tags":["",""]},
+            {"id":"product-bonus-third-eye-performance-explanation","title":"BONUS - THE THIRD EYE PERFORMANCE AND EXPLANATION","description":"A deceptive drawing duplication/divination by Justin Higham","tags":["",""]},
+            {"id":"product-penny-for-your-thoughts-performance","title":"A PENNY FOR YOUR THOUGHTS - PERFORMANCE","description":"*Please be advised that there is swearing/strong language in this performance clip* A fun and fooling piece of magic with the element of surprise. Somehow the flip of a coin can determine the spectators thought of card before disappearing and appearing in the pack above their card. In June 2021, Jon Allen created a new coin toss that allows for someone to make their selection after the coin toss is completed. It was included in his 'Down to One' release at Blackpool 2022. While the effect of completing the coin toss before the call is the same, our methods are different.","tags":["",""]},
+            {"id":"product-penny-for-your-thoughts-explanation","title":"A PENNY FOR YOUR THOUGHTS - EXPLANATION","description":"A fun and fooling piece of magic with the element of surprise. Somehow the flip of a coin can determine the spectators thought of card before disappearing and appearing in the pack above their card. In June 2021, Jon Allen created a new coin toss that allows for someone to make their selection after the coin toss is completed. It was included in his 'Down to One' release at Blackpool 2022. While the effect of completing the coin toss before the call is the same, our methods are different.","tags":["",""]},
+            {"id":"product-guest-shadow-play-anson-chen-performance","title":"GUEST TRICK - SHADOW PLAY BY ANSON CHEN - PERFORMANCE","description":"A remarkable handling of the haunted deck by Anson Chen.","tags":["",""]},
+            {"id":"product-guest-shadow-play-anson-chen-explanation","title":"GUEST TRICK - SHADOW PLAY BY ANSON CHEN - EXPLANATION","description":"A remarkable handling of the haunted deck by Anson Chen.","tags":["",""]},
+            {"id":"product-photosynthesis-performance","title":"PHOTOSYNTHESIS - PERFORMANCE","description":"A deceptive tool to freely force any playing card in the form of capturing a photo with the spectator in it.","tags":["",""]},
+            {"id":"product-photosynthesis-explanation","title":"PHOTOSYNTHESIS - EXPLANATION","description":"A deceptive tool to freely force any playing card in the form of capturing a photo with the spectator in it.","tags":["",""]},
+            {"id":"product-guest-trick-ians-colour-changing-deck-performance","title":"GUEST TRICK - IAN'S COLOUR CHANGING DECK - PERFORMANCE","description":"Ian Cranston is an extremely gifted card handler who considers his magic in a way that I appreciate. I'm very happy to welcome him on as a guest this month where he shares his version of a colour changing deck in the spectators hands.","tags":[]},
+            {"id":"product-guest-trick-ians-colour-changing-deck-explanation","title":"GUEST TRICK - IAN'S COLOUR CHANGING DECK - EXPLANATION","description":"Ian Cranston is an extremely gifted card handler who considers his magic in a way that I appreciate. I'm very happy to welcome him on as a guest this month where he shares his version of a colour changing deck in the spectators hands.","tags":[]},
+            {"id":"product-omniscient-performance","title":"OMNISCIENT - PERFORMANCE","description":"An all round powerful routine where you seem to be able to know things that you shouldn't about the secret choice your spectator makes with the deck hidden. Not only can you seemingly divine the chosen card but also describe where they've placed it in the deck down to its exact position. After this you repeat the effect but this time predict the card they go for randomly before they even go for it!","tags":[]},
+            {"id":"product-omniscient-explanation","title":"OMNISCIENT - EXPLANATION","description":"An all round powerful routine where you seem to be able to know things that you shouldn't about the secret choice your spectator makes with the deck hidden. Not only can you seemingly divine the chosen card but also describe where they've placed it in the deck down to its exact position. After this you repeat the effect but this time predict the card they go for randomly before they even go for it!","tags":[]},
+            {"id":"product-reeds-take-on-the-rub-a-dub","title":"REED'S TAKE ON THE RUB-A-DUB","description":"One of David Williamson's long standing students, Reed Nussbaum is a talented 17 year old magician from New Jersey. Reed shares with us his handling and approach to performing the rub-a-dub vanish in a way that places the vanish from underneath the spectators hands.","tags":[]},
+            {"id":"product-manifest-performance","title":"MANIFEST - PERFORMANCE","description":"An effect entailing a thought of card divination, an impossible transformation and a positive message.","tags":[]},
+            {"id":"product-manifest-explanation","title":"MANIFEST - EXPLANATION","description":"An effect entailing a thought of card divination, an impossible transformation and a positive message.","tags":[]},
+            {"id":"product-gimmick-less-invisible-deck-by-kassim-beydoun","title":"GIMMICK-LESS INVISIBLE DECK BY KASSIM BEYDOUN","description":"Here we welcome Kassim Beydoun in sharing with us his gimmick-less version of the invisible deck. Drawing inspiration from the work of Asi Wind and John Born, Kassim has composed these techniques to create a fair example of the invisible deck without the use of a gimmick. Special acknowledgement goes to Jennifer Gwinn for her work on this plot.","tags":[]},
+            {"id":"product-the-echo-system-performance","title":"THE ECHO SYSTEM - PERFORMANCE","description":"Simultaneously divine two thought of cards in an extreamly fair manner. This is a fun and reliable system that I know you'll enjoy. Thanks to Justin Higham for contributing his idea to alternate the suits in the advanced system. Additional Credits: Marlo's 'Topping Mental Topper' in Card Fixes limits 2 or more mental selections to specific suits or colours (e.g. 'Seventh Effect', p. 201); i.e. 'To avoid both of you thinking of the same card, one of you please think of a black card and the other, a red card.' Hamman asked a spectator to look at a selection and then think of a same-colour card but different suit in 'Peek Look Think' (Secrets of Bro. Hamman). Marlo used this in 'Unstacked Peek - Look - Think' in Card Fixes. Annemann \"Eagle Location\" The Jinx Issue 56","tags":[]},
+            {"id":"product-the-echo-system-explanation","title":"THE ECHO SYSTEM - EXPLANATION","description":"Simultaneously divine two thought of cards in an extreamly fair manner. This is a fun and reliable system that I know you'll enjoy. Thanks to Justin Higham for contributing his idea to alternate the suits in the advanced system. Additional Credits: Marlo's 'Topping Mental Topper' in Card Fixes limits 2 or more mental selections to specific suits or colours (e.g. 'Seventh Effect', p. 201); i.e. 'To avoid both of you thinking of the same card, one of you please think of a black card and the other, a red card.' Hamman asked a spectator to look at a selection and then think of a same-colour card but different suit in 'Peek Look Think' (Secrets of Bro. Hamman). Marlo used this in 'Unstacked Peek - Look - Think' in Card Fixes. Annemann \"Eagle Location\" The Jinx Issue 56","tags":[]},
+            {"id":"product-3p-three-predictions-by-giacomo-bigliardi","title":"3P (THREE PREDICTIONS) BY GIACOMO BIGLIARDI","description":"An impromptu effect with a surprise twist that comes together at the end. Our special guest Giacomo Bigliardi who is world renowned for his skills on lapping with cards and this trick is such a great and simple piece that you can add to your repertoire immediately.","tags":[]},
+            {"id":"product-a-circus-card-trick","title":"A CIRCUS CARD TRICK","description":"A circus card trick is a paradoxical style effect where a joker that is placed aside at the beginning of the effect later seems to be the card the spectator is thinking of. As a bonus I also teach my application/handling on 'Moe's Counting\" from MOE and his miracles with cards. Here is a fantastic improptue tool for the toolbox.","tags":[]},
+            {"id":"product-azlan-streamline-by-fraser-parker","title":"AZLAN STREAMLINE BY FRASER PARKER","description":"Special thanks to Fraser Parker and Mark Lemon for this wonderful session on Frasers Azlan Streamline. This piece is a beautiful display where the performer shows the spectator the difference between making a guess and using their intuition to deal down to a predicted card.","tags":[]},
+            {"id":"product-the-acaan-switch-by-pigcake","title":"THE ACAAN SWITCH BY PIGCAKE","description":"Love this versatile move presented by Pigcake. If you're interested in checking out Pigcake's yummy teaching platform you can here 👉🏻 http://bit.ly/piggyacademy","tags":[]},
+            {"id":"product-gemini-two-card-location","title":"GEMINI TWO CARD LOCATION","description":"You will love adding this composition to your toolbox. Gemini two card location is simple way to gain the location of two \"hands-off\" selected cards. Special thanks to Andrew Gerard for showing me his routine that is beautifully constructed to gain knowledge and reveal 4 peoples chosen cards. I went about exploring the quickest way to get in and out of it under the guise of giving instructions. I'm very proud it's simplicity and I share with you all a routine that packs a punch with a cards under box kicker. Thanks to Jack Tighe for additional crediting here as far back as the Jinx issue 38. This principle of having a key card on top and bottom was used by Annemann in a trick called \"Locatrik\" issue 38.","tags":[]},
+            {"id":"product-a-new-biddle-trick-performance","title":"A NEW BIDDLE TRICK - PERFORMANCE","description":"A different methodological approach to a classic!","tags":[]},
+            {"id":"product-a-new-biddle-trick-explanation","title":"A NEW BIDDLE TRICK - EXPLANATION","description":"","tags":[]},
+            {"id":"product-atoctp-any-thought-of-card-to-pocket","title":"ATOCTP - ANY THOUGHT OF CARD TO POCKET","description":"Christian's handling from the 'Any thought of card to pocket\" project I filmed with ellusionist in collaboration with Geraint Clarke.","tags":[]},
+            {"id":"product-the-best-of-friends-ross-tayler","title":"THE BEST OF FRIENDS - ROSS TAYLER","description":"We warmly welcome one of my favourite card magicians, Ross Tayler. This month he shares with us a powerhouse routine consisting of impossible coincidences and new friendships! I strongly urge you all to check out his other inspiring work here: https://rosstayler.gumroad.com","tags":[]},
+            {"id":"product-choose-me-paul-brook","title":"CHOOSE ME - PAUL BROOK","description":"A quick and easy mentalism style game of influence. I love the simplicity and subtleties here.","tags":[]},
+            {"id":"product-toctp-performance","title":"TOCTP - PERFORMANCE","description":"Having shared our ATOCTP project including gimmicks with Ellusionist and in collaboration with Geraint Clarke I wanted to further share another handling using a normal deck and sleight of hand. I love the subtleties employed here that merge to create an impossible moment. One of my favourite ways to perform this effect and I hope you love it as much as me.","tags":[]},
+            {"id":"product-toctp-explanation","title":"TOCTP - EXPLANATION","description":"Having shared our ATOCTP project including gimmicks with Ellusionist and in collaboration with Geraint Clarke I wanted to further share another handling using a normal deck and sleight of hand. I love the subtleties employed here that merge to create an impossible moment. One of my favourite ways to perform this effect and I hope you love it as much as me.","tags":[]},
+            {"id":"product-change-of-mind-full-performance","title":"CHANGE OF MIND FULL PERFORMANCE","description":"A simple demonstration of pseudo hypnosis that results in a transformation. Manuel Luarte refers to this trick as the \"Trick where nothing happens\" This is an interesting approach to dual reality.","tags":[]},
+            {"id":"product-change-of-mind-manuel-luarte","title":"CHANGE OF MIND - MANUEL LUARTE","description":"A simple demonstration of pseudo hypnosis that results in a transformation. Manuel Luarte refers to this trick as the \"Trick where nothing happens\" This is an interesting approach to dual reality.","tags":[]},
+            {"id":"product-a-good-four-king-trick-performance","title":"A GOOD FOUR KING TRICK - PERFORMANCE","description":"A hands-off feel four of a kind location that is destined from the beginning! Watch to the end for an enigma easter egg.","tags":[]},
+            {"id":"product-a-good-four-king-trick-explanation","title":"A GOOD FOUR KING TRICK - EXPLANATION","description":"A hands-off feel four of a kind location that is destined from the beginning! Watch to the end for an enigma easter egg.","tags":[]},
+            {"id":"product-paradigm-shifting-prediction","title":"PARADIGM SHIFTING PREDICTION","description":"A routine designed to demonstrate my 'Bookmark Switch'. In this video I also perform and talk a little bit more about ENIGMA.","tags":[]},
+            {"id":"product-emotional-damage","title":"EMOTIONAL DAMAGE","description":"A fun magician-fooler-esque adaptation on a classic trick by Dai Vernon!","tags":[]},
+            {"id":"product-enigma","title":"ENIGMA","description":"","tags":[]},
+            {"id":"product-imp-ressive-memory-demonstration","title":"IMP-RESSIVE (MEMORY DEMONSTRATION)","description":"A super easy way to showcase having super human memory skills with a deck of cards... (apparently)","tags":[]},
+            {"id":"product-surreptitious-swap","title":"SURREPTITIOUS SWAP","description":"A single phase of the ambitious card trick!","tags":[]},
+            {"id":"product-click-to-pocket","title":"CLICK TO POCKET","description":"A quick signed card to pocket using sleight of hand and an additional bonus empty hand display before the card is reproduced.","tags":[]},
+            {"id":"product-poltergeist","title":"POLTERGEIST","description":"A shocking and impactful piece of magic to be performed one-to-one.","tags":[]},
+            {"id":"product-full-moon","title":"FULL MOON","description":"Full Moon is one of my favourites! This tool has a 51 faces north vibe. Enjoy!","tags":[]},
+            {"id":"product-the-hustler-by-looch","title":"THE HUSTLER BY LOOCH","description":"A fantastic routine by our favourite working mentalist, Looch! The hustler is easy to learn and pull off whenever the opportunity arises. I highly recommend joining My Mind Rocks here at https://www.mymind.rocks/courses/My-Mind-Rocks?ref=825b59","tags":[]},
+            {"id":"product-sixth-sense-by-gabriel-werlen","title":"SIXTH SENSE BY GABRIEL WERLEN","description":"Gabriel Werlen is well known for his incredible approach to mentalism. Here Gabriel shares a beautiful and very adaptable method for being able to tell what card a spectator is thinking of from a group of cards... even with your back turned! The possibilities are limitless.","tags":[]},
+                        {"id":"product-influential-opener-performance","title":"INFLUENTIAL OPENER PERFORMANCE","description":"100% of the time you will be able to influence your participant to go for the right card. No matter what card is chosen, you can show definitive proof that you influenced their choice. This is my version of Vernon's five card mental force, stripped down and rebuilt from the ground up.","tags":[]},
+            {"id":"product-influential-opener-explanation","title":"INFLUENTIAL OPENER EXPLANATION","description":"100% of the time you will be able to influence your participant to go for the right card. No matter what card is chosen, you can show definitive proof that you influenced their choice. This is my version of Vernon's five card mental force, stripped down and rebuilt from the ground up. The brand of the UV pen is an Edding 8280 special Securitas UV marker. The UV torch is an Alonefire SV62 Portable Flashlight","tags":[]},
+            {"id":"product-in-the-eye-performance","title":"IN THE EYE PERFORMANCE","description":"An incredible and seemingly impossible card location by 'Unnamed Magician'","tags":[]},
+            {"id":"product-in-the-eye-explanation","title":"IN THE EYE EXPLANATION","description":"An incredible and seemingly impossible card location by 'Unnamed Magician' For more effects of his check out his link here: https://www.lybrary.com/unnamed-magician-m-580175.html","tags":[]},
+            {"id":"product-two-performance","title":"TWO - PERFORMANCE","description":"","tags":[]},
+            {"id":"product-two-explanation","title":"TWO - EXPLANATION","description":"","tags":[]},
+            {"id":"product-three-performance","title":"THREE - PERFORMANCE","description":"","tags":[]},
+            {"id":"product-three-explanation","title":"THREE - EXPLANATION","description":"","tags":[]},
+            {"id":"product-a-mind-miracle","title":"A MIND MIRACLE","description":"Maximus Magic's A Mind Miracle is a strange and unexplainable magic moment that occurs out of the control of the magician by following some old instruction manuscript... enjoy!","tags":[]},
+            {"id":"product-mind-miracle-png-files","title":"Mind Miracle PNG Files","description":"","tags":[]},
+            {"id":"product-double-prediction-bernardo-sedlacek","title":"DOUBLE PREDICTION - BERNARDO SEDLACEK","description":"A killer guest item I filmed with Bernardo at the FFFF convention! Enjoy","tags":[]},
+            {"id":"product-under-the-influence","title":"UNDER THE INFLUENCE","description":"A super clean in-the-hands prediction effect where the spectator ends up naming the exact card that's fairly and openly displayed from the start. A creative collaboration with Andy Jay and using Ruby Duos playing cards www.rubyduos.com","tags":[]},
+            {"id":"product-90-percent-better","title":"90% BETTER","description":"An effect that applauds your spectators subconscious. An impromptu ACAAN with an unprepared deck using our trusty old friend, their stopwatch. You've heard the general saying that \"we only use 10% of our brains\"... Well here, you apparently tap into the other 90% of your spectators brain to demonstrate they are somehow capable of more than they knew before.","tags":[]},
+            {"id":"product-rock-paper-billets","title":"ROCK PAPER BILLETS","description":"A Free Will plot styled as simple and well know game, Rock Paper Scissors. You predict the exact outcome of the game, 3 for 3! I want to pay an inspirational credit to Joel Dickinson and his routine 'Volition' Featuring two of my motivated and 'in-action' billet switches. The Grace Opening Switch (Switchone) and my Transit Pick Up Switch.","tags":[]},
+            {"id":"product-the-invisible-booktest-raj-madhok","title":"THE INVISIBLE BOOKTEST - RAJ MADHOK","description":"The Invisible Booktest by Raj Madhok is a very impressive demonstration of how to send three thoughts to your participant through an imaginary journey. A simple, direct and powerful piece of magic. Raj has an ebook you can purchase at Vanishing Inc. called 'Mysteriouser and Mysteriouse' I highly recommend it.","tags":[]},
+            {"id":"product-the-inevitable-performance-by-mark-elsdon","title":"THE INEVITABLE PERFORMANCE BY MARK ELSDON","description":"A fantastic discussion with Mark Elsdon, one of my favourite magicians. The exposure is bright on this recording so I apologise it's hard to see the cards although the verbal discussion is enough to understand what's going on in the explanation. The effect of two identical cards matching whilst dealing through two shuffled decks was first published by Tom Bowyer as 'The Frequent Miracle' (The Sphinx Vol. 39, No. 3, May 1940). George Kaplan then had the genius idea to combine that with the Invisible Deck in his effect 'Coincidence? No. Prevision? Yes' (My Best, 1945 by J.G. Thompson Jr. p94-95) Subsequently the Kaplan method used in the third phase was republished by Francis Carlyle, Ted Lesley and others. Mark's good freiend Peter Kane published a clever version which substitutes a written prediction for the Invisible Deck, 'The \"My Best\" Coincidence (Combined Card Sessions, 1982 p32-33).","tags":[]},
+            {"id":"product-the-inevitable-explanation-by-mark-elsdon","title":"THE INEVITABLE EXPLANATION BY MARK ELSDON","description":"A fantastic discussion with Mark Elsdon, one of my favourite magicians. The exposure is bright on this recording so I apologise it's hard to see the cards although the verbal discussion is enough to understand what's going on in the explanation. The effect of two identical cards matching whilst dealing through two shuffled decks was first published by Tom Bowyer as 'The Frequent Miracle' (The Sphinx Vol. 39, No. 3, May 1940). George Kaplan then had the genius idea to combine that with the Invisible Deck in his effect 'Coincidence? No. Prevision? Yes' (My Best, 1945 by J.G. Thompson Jr. p94-95) Subsequently the Kaplan method used in the third phase was republished by Francis Carlyle, Ted Lesley and others. Mark's good freiend Peter Kane published a clever version which substitutes a written prediction for the Invisible Deck, 'The \"My Best\" Coincidence (Combined Card Sessions, 1982 p32-33).","tags":[]},
+            {"id":"product-connection-performance","title":"CONNECTION PERFORMANCE","description":"A miraculous matching routine that ends in a true connection!","tags":[]},
+            {"id":"product-connection-explanation","title":"CONNECTION EXPLANATION","description":"A miraculous matching routine that ends in a true connection!","tags":[]},
+            {"id":"product-the-air-mind-reading-system","title":"THE AIR MIND READING SYSTEM","description":"One of the fairest and most fooling card divination systems I know.","tags":[]},
+            {"id":"product-menage-a-trois","title":"MENAGE A TROIS","description":"An incredible new and versatile principle that you can utilise in many ways. An impromptu trick based around completely free choices and inevitability...","tags":[]},
+            {"id":"product-inside-out-by-yev","title":"INSIDE OUT BY YEV","description":"A really simple trick based around mind reading and sometimes influence created by Yev.","tags":[]},
+            {"id":"product-mcm-by-luis-medellin","title":"MCM BY LUIS MEDELLIN","description":"A fantastic utility move for card magic. This concealment move can be presented in so many ways. Luis teaches us the mechanics of his move alongside a breakdown of his playful sandwich routine where cards keep appearing out of nowhere. Thank you Luis!","tags":[]},
+            {"id":"product-the-cycle-force","title":"THE CYCLE FORCE","description":"A hands-off styled force procedure using simple maths!","tags":[]},
+            {"id":"product-streamlined-oosoom-by-kassim","title":"STREAMLINED OOSOOM BY KASSIM","description":"Kassim shares his handling of the classic Vernon trick making it more natural and more impossible!","tags":[]},
+            {"id":"product-bait-and-switch-by-tyler-wilson","title":"BAIT AND SWITCH BY TYLER WILSON","description":"I met Tyler Wilson whilst lecturing at the Buffalo 52 convention. He blew me away so many times with his approach to magic and performance that day. I'm now honoured to host him here on Magic Monthly. If you have you ever performed Paul Curry's 'A swindle of sorts' and thought it was the best way to do it... think again! Tyler has reinvented Pauls original concept from the ground up to make it 1000 times better. This tutorial is a masterclass for this move/sequence and can be used in so many of these sequential prediction tricks. Enjoy! Thank you Tyler x","tags":[]},
+            {"id":"product-direction","title":"DIRECTION","description":"One of the most practical combinations of method and pocket management to make a killer direct prediction. Thanks to Ross Tayler for his work on the reframing used here.","tags":[]},
+            {"id":"product-three-will","title":"THREE WILL","description":"An impromptu card routine where you can seemingly predict four actions in a row. Three will is based on an idea adapted from the free will plot and adapted for cards. All you need is a pen, a pack of cards and a willing spectator!","tags":[]},
+            {"id":"product-8-year-general-card-by-alexander-hansford","title":"8 YEAR GENERAL CARD BY ALEXANDER HANSFORD","description":"Alex shares this phenomenal effect based on his original trick 'Hessian' I'm delighted to welcome him here on Magic Monthly. Enjoy!","tags":[]},
+            {"id":"product-rainbow-road-by-mark-lemon","title":"RAINBOW ROAD BY MARK LEMON","description":"Mark Lemon's Rainbow Road ticks all the boxes for a very fair and fooling card divination. The spectator chooses a card in whatever manner they like whilst the performer is turned away. The cards are shuffled and the performer precedes to divine the suit, range and exact value of their card in an open way with NO FISHING! If you're interested in Mark Lemon's work please visit www.addsomelemon.com","tags":[]},
+            {"id":"product-the-magic-spell","title":"THE MAGIC SPELL","description":"A spelling trick on steroids. An exploration of a new concept with spells...","tags":[]},
+            {"id":"product-within-the-bluff","title":"WITHIN THE BLUFF","description":"A practical force that can be performed in the hands. Seemingly random and also casual, this is a fine tool to remember and get creative with.","tags":[]},
+            {"id":"product-out-of-idk-by-jan-imhof","title":"OUT OF IDK BY JAN IMHOF","description":"The incredibly talented Jan Imhof teaches us his conceptual version of Out of sight, Out of mind; Out of IDK (I don't know) In this fantastic and fooling routine, Jan teaches us his TOS control. An absolutely phenomenal tool to add to your repertoire. With seemingly no control over the location of the spectators card, you know exactly where it is at all times.","tags":[]},
+            {"id":"product-the-gift-performance","title":"THE GIFT PERFORMANCE","description":"A simple approach of making a self working trick 'Gemini Twins' feel even more hands-off. Followed by a stand up version of FULL MOON. An Impromptu card magic combo.","tags":[]},
+            {"id":"product-the-gift-explanation","title":"THE GIFT EXPLANATION","description":"This explanation is a combo of two tricks in one. A simple approach of making a self working trick 'Gemini Twins' feel even more hands-off. Followed by a stand up version of FULL MOON. An Impromptu card magic combo.","tags":[]},
+            {"id":"product-paradox","title":"PARADOX","description":"One of my absolute favourite creations!","tags":[]},
+            {"id":"product-hex-pectation","title":"HEX-PECTATION","description":"A new system to divine a freely thought of card! This is a special one. Enjoy!","tags":[]},
+            {"id":"product-hex-pectation-wallpaper-crib","title":"HEX-PECTATION WALLPAPER CRIB","description":"Member please DO NOT SHARE this crib with anyone. Let's keep the secret! Download this to your phone and keep it safe.","tags":[]},
+            {"id":"product-cupid","title":"CUPID","description":"A couple manages to find the same card together under impossible conditions, which also ends up having a deeper meaning about their relationship.","tags":[]},
+            {"id":"product-ace-goes-home-by-jack-tighe","title":"ACE GOES HOME BY JACK TIGHE","description":"A wonderful and cleverly constructed effect where the spin of an ace eliminates random packets of cards until the realisation that somehow it finds itself home...impossibly! Thanks to the talented Jack Tighe for this incredible contribution to Magic Monthly.","tags":[]},
+            {"id":"product-a-calculative-peek","title":"A CALCULATIVE PEEK","description":"Gain secret knowledge of a randomly looked at card to use in any way you like! A Calculative Peek is inspired by \"A Dextrous Demo\" by Racherbaumer in his \"Exhumations\" column in Genii. Special thanks to Jack Tighe for fooling me with this effect initially and inspiring the creation of this procedure/peek.","tags":[]}
+        ];
+
+        const fuse = new Fuse(posts, { 
+            keys: ['title', 'description'], 
+            threshold: 0.4,
+            includeScore: true
+        });
+
+        const searchInput = document.getElementById('search');
+        const resultsList = document.getElementById('results');
+
+        searchInput.addEventListener('input', e => {
+            const query = e.target.value.trim();
+            if (!query) {
+                resultsList.innerHTML = '';
+                return;
+            }
+
+            const results = fuse.search(query).slice(0, 15);
+            if (results.length === 0) {
+                resultsList.innerHTML = '<li class="no-results">No posts found matching your search.</li>';
+                return;
+            }
+
+            resultsList.innerHTML = results.map(r => 
+                `<li><a href="#" data-id="${r.item.id}">${r.item.title}</a><br><small class="description">${r.item.description.substring(0, 120)}...</small></li>`
+            ).join('');
+
+            resultsList.querySelectorAll('a').forEach(a => {
+                a.onclick = (evt) => {
+                    evt.preventDefault();
+                    // This will send a message to the parent page (Gumroad)
+                    window.parent.postMessage({
+                        type: 'scrollToPost',
+                        postId: a.dataset.id
+                    }, '*');
+                };
+            });
+        });
+
+        // Focus search input when page loads
+        searchInput.focus();
+    </script>
+</body>
+</html>
